@@ -15,7 +15,7 @@ Save `index.html` and open it in a modern browser. The single file includes the 
 
 ## Where this started
 
-I began this project in June 2026. The original implementation already included stroke correspondence, rotation and mirror tests on June 14. A [timestamped four-pair demo](https://gist.github.com/fermionoid/baccf7b9b05e2f348c54609a814935cf/ffe20b4bff33ba46e0b424b20330cd9625422df5) survives in its original June 24 revision. An earlier version was submitted to SIGGRAPH Asia Posters in July and was not accepted. The public code package dates from December. [Check the artifacts and chronology](history/README.md).
+I made the first commit to [cjk-ambigram (private)](https://github.com/fermionoid/cjk-ambigram) on June 14, 2026. Ten days later I saved [a demo of four pairs](https://gist.github.com/fermionoid/baccf7b9b05e2f348c54609a814935cf/ffe20b4bff33ba46e0b424b20330cd9625422df5). You can explore the [original stroke-matching code](history/june14/) here.
 
 ## From geometry to a reading
 
@@ -57,7 +57,9 @@ Each run writes the upright SVG, two PNGs and a parameter record to `drawing/`. 
 
 下载 [单文件演示](https://github.com/fermionoid/hanzi-ambigrams/releases/download/v1.0.0/Hanzi-Ambigrams.html)，保存为 `index.html`，直接在浏览器打开。选集展示作品，遮笔实验演示独用笔画的作用，实验字库保留全部成败记录。自由配字支持 9,574 个字形及部件，可以导出 SVG，无需联网。自选草图未跑识别模型。
 
-项目于 2026 年 6 月开始开发，[6 月 24 日的四组动画](https://gist.github.com/fermionoid/baccf7b9b05e2f348c54609a814935cf/ffe20b4bff33ba46e0b424b20330cd9625422df5)仍可按原始版本核验，7 月曾投稿。12 月整理开源。实测中，预测镜像后仍是原字与预测读出指定的另一个字，难度差别很大。两个模型都识别成功也不保证人能读对。
+2026 年 6 月 14 日，我把第一版算法提交到[原仓库 cjk-ambigram（私有）](https://github.com/fermionoid/cjk-ambigram)。十天后，我保存了[四组双向字的演示](https://gist.github.com/fermionoid/baccf7b9b05e2f348c54609a814935cf/ffe20b4bff33ba46e0b424b20330cd9625422df5)。这里也能直接查看[第一版笔画匹配代码](history/june14/)。
+
+实测中，预测镜像后仍是原字与预测读出指定的另一个字，难度差别很大。两个模型都识别成功也不保证人能读对。
 
 ## Credits and reuse
 
