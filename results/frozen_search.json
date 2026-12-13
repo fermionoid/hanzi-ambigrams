@@ -1,0 +1,17 @@
+{
+  "bank/bold.npz": "83d91f73dfd0dcf8b6ecaa45ded69dfa493f40de90fc33235325cae281eac511",
+  "bank/kai.npz": "d7b3448b38230ccee450e45c99b916e69c06723f8c0d878b7891634b2fe4b826",
+  "bank/light.npz": "5e789f593c8697977c4be0324ee0e981e7eb0cd626c57f5b8fd3e13da8a3e2b4",
+  "bank/neo.npz": "87d533012d5959172ff4027316e9abeb90bf6d77175284fbe9fae28ac51dbb46",
+  "bank/sans.npz": "8a1a41580faa9715ad91004e43bb8d2a84a2009b26dbb76e35368401297953df",
+  "bank/serif.npz": "935ad473172237d1fd7809788c234462fdf76ff23c7f149560d3a2ac6a2c203a",
+  "manifest.json": "34c01d3152f0149680cb98695ce2ac423cb11e9bd3f6909657a3a4b7116e54c0",
+  "models/cn.onnx": "338ca9309cbe7bc1d7bc74d276d7edf190ed2ad882abf268f87dc75a0ddf0913",
+  "models/easy.onnx": "eaab5e95ece006a48de8cb0ccab89566017be4b517e9aecbdb232739e2e43e9c",
+  "models/readers.json": "21c64a7e74fb040e1104af262081060da40e4d16e7bf97efbe60d8111ec21a28",
+  "reader.py": "a4ccdcd688b7ce9bfda2d9704443365d4cedd5716657940353ca70350da72d18",
+  "search.py": "9d9c5c6d40b592f7e33af8ee40384bb22c7ef41ce65a691ad5c4cc2d80e98917",
+  "stroke.py": "61bba112b71b6491cc0860b65e9bca7f32e1bb58a61e88c07b441be588288126",
+  "strokes.json": "a30c3747c93c067bd5d9ee265e8549a1d485f61e4d9d848abfe0d68121c9c9dd",
+  "worker.py": "2cb4be3477c9d0920cd9f7cd5a58d225b73c4080ebb3a1ff52ece6bb51f53990"
+}

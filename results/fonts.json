@@ -1,0 +1,32 @@
+{
+  "sans": {
+    "file": "NotoSansCJKsc-Regular.otf",
+    "sha256": "2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b",
+    "bitmap_sha256": "d3d4ba5a42e29a20877f53c6f6ca9623a307a948891bea101e30bc25b300eff1"
+  },
+  "serif": {
+    "file": "NotoSerifCJKsc-Regular.otf",
+    "sha256": "2a2eae2628df83556c54018c41e20fa532c1b862c5256ae8b3f23feb918d12ca",
+    "bitmap_sha256": "16474c4ba411f9d978ba1f922602bc3de192c7276ed9f76a9669b4cd14239a7b"
+  },
+  "kai": {
+    "file": "LXGWWenKai-Regular.ttf",
+    "sha256": "39ad71264b588165b469e35e6afb162a378dacd1f95348160240ba9038ac3009",
+    "bitmap_sha256": "f6f3e4891e2b78c3bf7accef27f2691c25ba48078bb33830dbe5858570b76e58"
+  },
+  "bold": {
+    "file": "NotoSansCJKsc-Bold.otf",
+    "sha256": "b5f0d1a190a7f9b43c310a8850630af12553df32c4c050543f9059732d9b4c0a",
+    "bitmap_sha256": "edec879a57618b3b2bf1abd605ce43f4ebedb4bce177e953c917efab9e9a5653"
+  },
+  "light": {
+    "file": "NotoSerifCJKsc-Light.otf",
+    "sha256": "7da07efb309a89b156090848aab55d9dc57f15b08387b51184b08b89501a382c",
+    "bitmap_sha256": "0126758dd1663d286d1cf7144f2758522532189c53b8304f4a04234481bdeb20"
+  },
+  "neo": {
+    "file": "LXGWNeoXiHei.ttf",
+    "sha256": "ba4b135dd03a50f25f690c72ab38eeac37cccbb79c133cd2229902a86e030376",
+    "bitmap_sha256": "7b4801ab43bb17b837571588ccf769ed357e4ff68ec465e5f1b4ade9debab4ef"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "initial_commit": "d13e9728a9daab5e23faf1ff04df8ef01122341e",
+  "initial_commit_date": "2026-06-14T17:35:50+08:00",
+  "extracts": [
+    {
+      "name": "method2.py.txt",
+      "original": "cn_ambigram_derisk_v5/method2.py",
+      "git_blob": "8fd565e4028969e2f5d8c02e28d9775d077f2911",
+      "sha256": "98bfe822c4e0f9c0afa4096a436ec0631f78aa6570a39d72051f3fbd504a5d9b"
+    },
+    {
+      "name": "strokes.py.txt",
+      "original": "cn_ambigram_derisk_v5/strokes.py",
+      "git_blob": "51c5265089fe43581b43d75fd0fe93284f2111cf",
+      "sha256": "d4221a8c5220b820f888301176a4f8b7f11df529089a31447a8004befaa3af8e"
+    },
+    {
+      "name": "transforms.py.txt",
+      "original": "cn_ambigram_derisk_v5/transforms.py",
+      "git_blob": "dfc0d0fac4eb5b884da9b7382487b6e33411109a",
+      "sha256": "807dea617fd82f5b549e29082bbefcfb4436f3223e5d52ad42a7e7a163458c30"
+    },
+    {
+      "name": "m2_results_v5.csv.txt",
+      "original": "cn_ambigram_derisk_v5/m2_results_v5.csv",
+      "git_blob": "067791bdeb130cfeefcaf89f60325b60775dab7c",
+      "sha256": "77c3e146fb032b42a4e7130abe8eb1610603ca1843c1111d9856843cea4cc146"
+    }
+  ],
+  "original_gif_commit": "bfe3c157be85abd06efe4a93d4f786ae2827b076",
+  "animation_sha256": "55d37b18ec940dd401ece4df5a4cfb761a0d256c416dc138918335d60ff31c38",
+  "demo_html_sha256": "e48fe14f8578ec090b97f35c0fd04e5a5e70e39887e3fc34c1b8d639b80ea480",
+  "demo_revision": "https://gist.github.com/fermionoid/baccf7b9b05e2f348c54609a814935cf/ffe20b4bff33ba46e0b424b20330cd9625422df5",
+  "demo_timestamp": "2026-06-24T10:18:54Z",
+  "poster_files_sha256": {
+    "poster_abstract.pdf": "22a21eac3cb3c55272ac3676e5c496087967cdf4332fe2c8e01ac1f695c28f26",
+    "representative.jpg": "92ccf6028ad682c479e6b680cf8105f8dbf59d82ffe63ad1b85de639e0bb867d"
+  },
+  "poster_submission_day_utc": "2026-07-27"
+}

@@ -1,0 +1,7 @@
+{
+  "zh_sim_g2.pth": "cb678fdef09d651e7763ca551ad790dc89f0b2e3d2a640484330e338fb574c7a",
+  "easy.onnx": "eaab5e95ece006a48de8cb0ccab89566017be4b517e9aecbdb232739e2e43e9c",
+  "ch_PP-OCRv4_rec_infer.onnx": "48fc40f24f6d2a207a2b1091d3437eb3cc3eb6b676dc3ef9c37384005483683b",
+  "cnocr-v2.3-densenet_lite_136-gru-epoch=004-ft-model.onnx": "338ca9309cbe7bc1d7bc74d276d7edf190ed2ad882abf268f87dc75a0ddf0913",
+  "readers.json": "91912517c89eba018751dfd1c527bcece638e4311938d3741571ea4b0372958e"
+}

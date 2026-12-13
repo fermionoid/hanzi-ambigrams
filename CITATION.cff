@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "Please cite this software when using its implementation, demo, or benchmark."
+title: "Hanzi Ambigrams: Stroke Construction and Cross-Recognizer Evaluation"
+type: software
+authors:
+  - name: "Fermi"
+    website: "https://github.com/fermionoid"
+version: "1.0.0"
+repository-code: "https://github.com/fermionoid/hanzi-ambigrams"
+keywords:
+  - typography
+  - ambigrams
+  - Hanzi
+  - OCR
+  - computer graphics
+license: MIT

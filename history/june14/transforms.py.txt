@@ -1,0 +1,10 @@
+"""The transform family T for ambigrams. Image-space (PIL) versions for the atlas;
+stroke-space versions live in strokes.py (Phase 2). An ambigram under T: I reads X,
+T(I) reads Y."""
+from PIL import Image
+
+TRANSFORMS = {
+    "rot180":  lambda im: im.rotate(180, fillcolor=255, expand=False),
+    "mirrorH": lambda im: im.transpose(Image.FLIP_LEFT_RIGHT),   # left-right
+    "mirrorV": lambda im: im.transpose(Image.FLIP_TOP_BOTTOM),   # top-bottom
+}

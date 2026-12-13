@@ -1,0 +1,159 @@
+"""PHASE 2 — stroke-level ambigram synthesis (Route A).
+Given (X, Y, transform T), build glyph I so that I reads X and T(I) reads Y.
+I must resemble BOTH X's strokes (SX) and T(Y)'s strokes (SYt = tf(SY, T)).
+
+  1. correspondence: greedily match SX strokes <-> SYt strokes by median geometry.
+  2. graft (移花接木): each matched pair -> ONE averaged stroke (serves both readings), bold.
+  3. covert (暗度陈仓): unmatched strokes -> thin gray "decoration".
+
+Same EasyOCR judge as v1-v4. Compare against v4's pixel baseline (which got 0/8).
+"""
+import sys, csv, numpy as np
+from PIL import Image, ImageDraw
+import easyocr
+from strokes import strokes_of, tf_strokes, has
+from transforms import TRANSFORMS
+
+EM = 1024.0
+K = 16  # resample points per stroke
+
+reader = easyocr.Reader(["ch_sim", "en"], gpu=False, verbose=False)
+def judge(img):
+    r = reader.recognize(np.array(img.convert("L")), detail=1, paragraph=False)
+    return (r[0][1], float(r[0][2])) if r else ("", 0.0)
+
+
+def resample(stroke, k=K):
+    p = np.array(stroke, float)
+    if len(p) == 1:
+        return np.repeat(p, k, axis=0)
+    d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
+    if d[-1] == 0:
+        return np.repeat(p[:1], k, axis=0)
+    u = np.linspace(0, d[-1], k)
+    return np.c_[np.interp(u, d, p[:, 0]), np.interp(u, d, p[:, 1])]
+
+
+def stroke_cost(a, b):
+    """min over polyline orientation of mean point distance, normalized by em."""
+    d1 = np.linalg.norm(a - b, axis=1).mean()
+    d2 = np.linalg.norm(a - b[::-1], axis=1).mean()
+    return min(d1, d2) / EM, (d2 < d1)
+
+
+def correspond(SX, SYt, thr=0.35):
+    rx = [resample(s) for s in SX]; ry = [resample(s) for s in SYt]
+    pairs = []
+    for i, a in enumerate(rx):
+        for j, b in enumerate(ry):
+            c, rev = stroke_cost(a, b)
+            pairs.append((c, i, j, rev))
+    pairs.sort()
+    usedx, usedy, matches = set(), set(), []
+    for c, i, j, rev in pairs:
+        if i in usedx or j in usedy or c > thr:
+            continue
+        usedx.add(i); usedy.add(j); matches.append((i, j, rev, c))
+    unx = [i for i in range(len(rx)) if i not in usedx]
+    uny = [j for j in range(len(ry)) if j not in usedy]
+    return rx, ry, matches, unx, uny
+
+
+def _covered(stroke, cloud, thr=0.11):
+    """Is this stroke covered by the other glyph's ink? (mean nearest-point dist < thr*em)
+    Catches strokes that ARE shared but lack a clean 1:1 partner (e.g. box corners)."""
+    if len(cloud) == 0:
+        return False
+    cl = cloud  # (M,2)
+    ds = [np.min(np.linalg.norm(cl - p, axis=1)) for p in stroke]
+    return (np.mean(ds) / EM) < thr
+
+
+def synth(X, Y, T, mode="full"):
+    SX, SYt = strokes_of(X), tf_strokes(strokes_of(Y), T)
+    rx, ry, matches, unx, uny = correspond(SX, SYt)
+    graft = []
+    for i, j, rev, c in matches:
+        b = ry[j][::-1] if rev else ry[j]
+        graft.append((rx[i] + b) / 2.0)          # merged stroke (serves both)
+    cloud_y = np.vstack(ry) if ry else np.empty((0, 2))
+    cloud_x = np.vstack(rx) if rx else np.empty((0, 2))
+    shared_extra, thin = [], []
+    for i in unx:                                 # X strokes with no 1:1 partner
+        (shared_extra if _covered(rx[i], cloud_y) else thin).append(rx[i])
+    for j in uny:
+        (shared_extra if _covered(ry[j], cloud_x) else thin).append(ry[j])
+    layers = [(graft + shared_extra, 0.075, 0)]   # bold black (shared)
+    if mode == "full":
+        layers.append((thin, 0.038, 150))         # thin gray decoration (unique)
+    meta = {"nx": len(SX), "ny": len(SYt), "matched": len(matches),
+            "shared_extra": len(shared_extra), "thin": len(thin)}
+    return layers, meta
+
+
+def render(layers, size=224, margin=0.16):
+    pts = [p for strokes, _, _ in layers for s in strokes for p in s]
+    xs = [p[0] for p in pts]; ys = [-p[1] for p in pts]
+    minx, maxx, miny, maxy = min(xs), max(xs), min(ys), max(ys)
+    w, h = maxx - minx or 1, maxy - miny or 1
+    sc = size * (1 - 2 * margin) / max(w, h)
+    ox = (size - w * sc) / 2 - minx * sc
+    oy = (size - h * sc) / 2 - miny * sc
+    m = lambda x, y: (x * sc + ox, (-y) * sc + oy)
+    img = Image.new("L", (size, size), 255)
+    d = ImageDraw.Draw(img)
+    for strokes, wf, gray in layers:           # gray first, black last (on top)
+        wpx = max(2, int(size * wf))
+        for s in strokes:
+            pl = [m(x, y) for x, y in s]
+            d.line(pl, fill=gray, width=wpx, joint="curve")
+            r = wpx / 2
+            for (px, py) in (pl[0], pl[-1]):
+                d.ellipse([px - r, py - r, px + r, py + r], fill=gray)
+    return img
+
+
+def generate(X, Y, T, mode="full"):
+    layers, meta = synth(X, Y, T, mode)
+    return render(layers), meta
+
+
+if __name__ == "__main__":
+    JOBS = [  # (X, Y, transform)  -- mirrorH first (most raw material)
+        ("中", "中", "mirrorH"), ("王", "王", "mirrorH"), ("山", "山", "mirrorH"),
+        ("大", "大", "mirrorH"), ("人", "入", "mirrorH"), ("日", "目", "mirrorH"),
+        ("中", "中", "rot180"), ("由", "甲", "rot180"), ("永", "永", "mirrorH"),
+    ]
+    rows, cells = [], []
+    for X, Y, T in JOBS:
+        if not (has(X) and has(Y)):
+            print(f"  skip {X}/{Y} (missing strokes)"); continue
+        I, meta = generate(X, Y, T)
+        tfn = TRANSFORMS[T]
+        ut, us = judge(I); rt, rs = judge(tfn(I))
+        ok = (ut == X and us >= 0.5) and (rt == Y and rs >= 0.5)
+        half = (ut == X and us >= 0.5) or (rt == Y and rs >= 0.5)
+        I.save(f"m2_{T}_{X}{Y}.png")
+        rows.append({"X": X, "Y": Y, "T": T, **meta,
+                     "up": ut, "up_conf": round(us, 2), "rot": rt, "rot_conf": round(rs, 2),
+                     "both": int(ok), "one": int(half)})
+        cells.append((I, tfn(I), f"{X}/{Y} {T}", f"->{ut}({us:.2f}) / {rt}({rs:.2f})"))
+        print(f"  {X}/{Y} {T}: up->{ut!r}({us:.2f}) {T}->{rt!r}({rs:.2f}) "
+              f"{'BOTH' if ok else ('ONE' if half else 'FAIL')}  {meta}")
+    with open("m2_results_v5.csv", "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows)
+    # montage
+    from PIL import ImageFont
+    F = ImageFont.truetype("/System/Library/Fonts/Hiragino Sans GB.ttc", 16)
+    CW = 150
+    sheet = Image.new("RGB", (CW * 2, len(cells) * (CW + 34)), "white")
+    dd = ImageDraw.Draw(sheet)
+    for i, (I, TI, title, lab) in enumerate(cells):
+        y = i * (CW + 34)
+        sheet.paste(I.convert("RGB").resize((CW, CW)), (0, y))
+        sheet.paste(TI.convert("RGB").resize((CW, CW)), (CW, y))
+        dd.text((4, y + CW + 3), title, fill="black", font=F)
+        dd.text((4, y + CW + 17), lab, fill="#555", font=F)
+    sheet.save("m2_montage_v5.png")
+    print(f"\nboth: {sum(r['both'] for r in rows)}/{len(rows)} | one-side: {sum(r['one'] for r in rows)}/{len(rows)}")
+    print("wrote m2_results_v5.csv, m2_montage_v5.png")

@@ -1,0 +1,96 @@
+"""PHASE 0 — stroke foundation. Parse Make Me a Hanzi medians (per-stroke centerlines)
+and render glyphs from strokes. This is the representation the Route-A method manipulates
+(move/merge/transform individual strokes). Transforms act in STROKE space here.
+"""
+import json, functools
+from PIL import Image, ImageDraw
+
+GRAPHICS = "graphics.txt"
+
+
+@functools.lru_cache(maxsize=1)
+def _db():
+    d = {}
+    with open(GRAPHICS) as f:
+        for line in f:
+            o = json.loads(line)
+            if o.get("medians"):
+                d[o["character"]] = o["medians"]  # list[ list[ [x,y] ] ]
+    return d
+
+
+def has(ch):
+    return ch in _db()
+
+
+def strokes_of(ch):
+    """Return list of strokes; each stroke = list of (x,y) in MMAH data coords (y-up)."""
+    return [[(float(x), float(y)) for x, y in m] for m in _db()[ch]]
+
+
+# ---- stroke-space transforms (about the 1024 em center) ----
+C = 1024.0
+def tf_strokes(strokes, kind):
+    def f(x, y):
+        if kind == "rot180":  return (C - x, C - y)
+        if kind == "mirrorH": return (C - x, y)      # left-right
+        if kind == "mirrorV": return (x, C - y)      # top-bottom
+        return (x, y)
+    return [[f(x, y) for x, y in s] for s in strokes]
+
+
+def _fit(strokes, size, margin):
+    pts = [p for s in strokes for p in s]
+    xs = [p[0] for p in pts]; ys = [-p[1] for p in pts]  # flip y -> screen
+    minx, maxx, miny, maxy = min(xs), max(xs), min(ys), max(ys)
+    w, h = maxx - minx or 1, maxy - miny or 1
+    avail = size * (1 - 2 * margin)
+    sc = avail / max(w, h)
+    ox = (size - w * sc) / 2 - minx * sc
+    oy = (size - h * sc) / 2 - miny * sc
+    return lambda x, y: (x * sc + ox, (-y) * sc + oy)
+
+
+def render_strokes(strokes, size=224, width_frac=0.075, margin=0.16):
+    """Rasterize strokes (each a polyline) as round-capped thick lines."""
+    img = Image.new("L", (size, size), 255)
+    d = ImageDraw.Draw(img)
+    m = _fit(strokes, size, margin)
+    w = max(2, int(size * width_frac))
+    for s in strokes:
+        pts = [m(x, y) for x, y in s]
+        if len(pts) == 1:
+            pts = [pts[0], pts[0]]
+        d.line(pts, fill=0, width=w, joint="curve")
+        r = w / 2
+        for (px, py) in (pts[0], pts[-1]):  # round caps
+            d.ellipse([px - r, py - r, px + r, py + r], fill=0)
+    return img
+
+
+def render_char(ch, size=224, **kw):
+    return render_strokes(strokes_of(ch), size=size, **kw)
+
+
+if __name__ == "__main__":
+    db = _db()
+    print(f"loaded {len(db)} chars with medians")
+    for ch in "中日山火大国王":
+        print(f"  {ch}: {'ok' if has(ch) else 'MISSING'}, {len(strokes_of(ch)) if has(ch) else 0} strokes")
+    # contact sheet: stroke-render vs transforms, for visual verification
+    from transforms import TRANSFORMS  # noqa (image-space, for comparison only)
+    cells = "中日山火大永国王臼".strip()
+    CW = 130
+    sheet = Image.new("RGB", (CW * 4, CW * len(cells)), "white")
+    dd = ImageDraw.Draw(sheet)
+    for i, ch in enumerate(cells):
+        if not has(ch):
+            continue
+        st = strokes_of(ch)
+        sheet.paste(render_strokes(st).convert("RGB").resize((CW, CW)), (0, i * CW))
+        for j, k in enumerate(["rot180", "mirrorH", "mirrorV"]):
+            sheet.paste(render_strokes(tf_strokes(st, k)).convert("RGB").resize((CW, CW)),
+                        ((j + 1) * CW, i * CW))
+    sheet.save("stroke_verify_v5.png")
+    print("cols: upright | rot180 | mirrorH | mirrorV ; rows:", cells)
+    print("wrote stroke_verify_v5.png")

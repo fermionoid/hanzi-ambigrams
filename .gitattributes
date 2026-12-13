@@ -1,0 +1,9 @@
+history/june14/* -text -whitespace
+licenses/* -text -whitespace
+*.gif binary
+*.gz binary
+*.csv text eol=lf
+*.py text eol=lf
+*.html text eol=lf
+*.js text eol=lf
+*.md text eol=lf
